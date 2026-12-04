@@ -38,6 +38,21 @@ jobs:
                     tools: composer:v2
 
             -   name: Install dependencies with Composer
+                # Twig has large number of known vulnerabilities in versions prior to v3.31.1
+                # and Composer blocks installation of the package with known vulnerabilities by default
+                #
+                # This library currently declares support of PHP 8.0, but Twig 3.20+ requires PHP 8.1,
+                # so for PHP 8.0 it is only possible to install vulnerable version of the package
+                #
+                # Twig in this library is only a development requirement to test integration,
+                # so it should be safe to allow installing earlier version of Twig
+                #
+                # @url https://packagist.org/packages/twig/twig/advisories
+                if: ${{ matrix.php == '8.0' }}
+                run: composer update --no-ansi --no-interaction --no-progress --no-blocking
+
+            -   name: Install dependencies with Composer
+                if: ${{ matrix.php != '8.0' }}
                 run: composer update --no-ansi --no-interaction --no-progress
 
             -   name: Run tests
